@@ -19,14 +19,14 @@
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.85);
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .tab-active {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -42,25 +42,25 @@
           <i class="fa-solid fa-scissors"></i>
         </div>
         <div class="truncate">
-          <span class="font-bold tracking-tight text-sm sm:text-base">SalonPro MN</span>
+          <span id="brandTitle" class="font-bold tracking-tight text-sm sm:text-base">SalonPro MN</span>
           <span id="headerBadge" class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 font-semibold uppercase"></span>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="syncNow()" id="syncBtn" title="Google Sheet Синхрончлох" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <button type="button" onclick="syncNow()" title="Google Sheet Синхрончлох" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
           <i id="syncIcon" class="fa-solid fa-rotate text-emerald-400"></i>
           <span class="hidden md:inline">Sync</span>
         </button>
-        <button onclick="openModal('sheetModal')" title="Google Sheet & FB Холболт" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <button type="button" onclick="openModal('sheetModal')" title="Google Sheet & FB Холболт" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
           <i class="fa-solid fa-link text-sky-400"></i>
           <span class="hidden md:inline">Холболт</span>
         </button>
-        <button onclick="openModal('qrModal')" title="Үйлчлүүлэгчийн QR" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
+        <button type="button" onclick="openModal('qrModal')" title="Үйлчлүүлэгчийн QR" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium flex items-center gap-1.5 transition">
           <i class="fa-solid fa-qrcode text-amber-300"></i>
           <span class="hidden md:inline">QR</span>
         </button>
-        <button onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold flex items-center gap-1 transition">
+        <button type="button" onclick="logout()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs font-semibold flex items-center gap-1 transition">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span class="hidden sm:inline">Гарах</span>
         </button>
@@ -110,12 +110,9 @@
 
   <!-- Main App Shell -->
   <div id="appShell" class="flex-1 hidden flex-col">
-    <!-- Navigation Tabs -->
     <nav class="bg-white border-b border-slate-200 sticky top-14 z-30">
       <div id="navTabs" class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
     </nav>
-
-    <!-- Dynamic Content Area -->
     <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 space-y-5"></main>
   </div>
 
@@ -126,7 +123,7 @@
         <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-link text-sky-500"></i> Google Sheet & Webhook Холболт
         </h3>
-        <button onclick="closeModal('sheetModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button type="button" onclick="closeModal('sheetModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="space-y-3 text-xs sm:text-sm">
         <div>
@@ -139,14 +136,12 @@
         </label>
       </div>
       <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100">
-        <button onclick="pushToSheet()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+        <button type="button" onclick="pushToSheet()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
           <i class="fa-solid fa-cloud-arrow-up"></i> Google Sheet рүү илгээх (Push)
         </button>
-        <div class="flex gap-2">
-          <button onclick="saveSheetConfig()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
-            Хадгалж татах
-          </button>
-        </div>
+        <button type="button" onclick="saveSheetConfig()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+          Хадгалж татах
+        </button>
       </div>
     </div>
   </div>
@@ -158,13 +153,13 @@
         <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-qrcode text-amber-500"></i> Үйлчлүүлэгчийн QR Холбоос
         </h3>
-        <button onclick="closeModal('qrModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <button type="button" onclick="closeModal('qrModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <div class="flex justify-center p-3 bg-slate-50 rounded-xl border border-slate-200">
         <img id="qrImage" alt="SalonPro MN QR" class="w-52 h-52 object-contain" />
       </div>
       <input id="qrUrlInput" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-center outline-none focus:border-slate-900" />
-      <button onclick="updateQrUrl()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+      <button type="button" onclick="updateQrUrl()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
         QR Шинэчлэх
       </button>
     </div>
@@ -173,14 +168,23 @@
   <script>
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwdjXKKSG4w-OQBHZBOBActNDW_CA2hLvSZ4-t4jTyIlavfQk8SzeWOV5OLKFbjQlqNVg/exec';
     const DEFAULT_APP_URL = 'https://tsedendambatsendsuren.github.io/m-salon/';
-    const STORAGE_KEY = 'salonpro_mn_db_v2';
+    const STORAGE_KEY = 'salonpro_mn_db_full_v1';
     const URL_KEY = 'salonpro_script_url';
     const AUTO_SYNC_KEY = 'salonpro_auto_sync';
     const QR_URL_KEY = 'salonpro_qr_url';
 
+    function todayStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
     function getInitialDb() {
+      const today = todayStr();
       return {
-        settings: { salon_name: 'SalonPro MN', currency: '₮', announcement: 'Өнөөдрийн ээлжийн хуваарь ба цаг захиалга идэвхтэй байна.' },
+        settings: {
+          salon_name: 'SalonPro MN',
+          currency: '₮',
+          announcement: 'Өнөөдрийн ээлжийн хуваарь ба цаг захиалга идэвхтэй байна.'
+        },
         users: [
           { user_id: 'USR-001', username: 'admin', full_name: 'Ц.Цэндсүрэн', phone: '88141433', email: 'admin@salonpro.mn', password_hash: 'Msalon88141433', user_type: 'Admin', staff_id: 'STF-00', is_active: true },
           { user_id: 'USR-002', username: 'bold', full_name: 'Б.Болд', phone: '99110001', email: 'bold@salonpro.mn', password_hash: 'staff123', user_type: 'Staff', staff_id: 'STF-01', is_active: true },
@@ -210,16 +214,32 @@
           { service_id: 'SRV-04', name: 'Сахал засалт + Арчилгаа', duration_min: 30, price: 25000 }
         ],
         bookings: [
-          { booking_id: 'BKG-101', customer_name: 'Г.Сарнай', phone: '99112233', staff_id: 'STF-01', service_id: 'SRV-02', date: new Date().toISOString().slice(0, 10), time: '14:00', status: 'Confirmed' },
-          { booking_id: 'BKG-102', customer_name: 'Т.Тэмүүлэн', phone: '88001122', staff_id: 'STF-02', service_id: 'SRV-01', date: new Date().toISOString().slice(0, 10), time: '16:30', status: 'Pending' }
+          { booking_id: 'BKG-101', customer_name: 'Г.Сарнай', phone: '99112233', staff_id: 'STF-01', service_id: 'SRV-02', date: today, time: '14:00', status: 'Confirmed' },
+          { booking_id: 'BKG-102', customer_name: 'Т.Тэмүүлэн', phone: '88001122', staff_id: 'STF-02', service_id: 'SRV-01', date: today, time: '16:30', status: 'Pending' }
         ],
         transactions: [
-          { tx_id: 'TX-201', type: 'Income', category: 'Үйлчилгээний орлого', staff_id: 'STF-01', description: 'Эмэгтэй үс засалт + Угаалт', amount: 55000, date: new Date().toISOString().slice(0, 10) },
-          { tx_id: 'TX-202', type: 'Expense', category: 'Салоны зардал', staff_id: '', description: 'Ариутгал ба хэрэглээний материал', amount: 45000, date: new Date().toISOString().slice(0, 10) }
+          { tx_id: 'TX-201', type: 'Income', category: 'Үйлчилгээний орлого', staff_id: 'STF-01', description: 'Эмэгтэй үс засалт + Угаалт', amount: 55000, date: today },
+          { tx_id: 'TX-202', type: 'Expense', category: 'Салоны зардал', staff_id: '', description: 'Ариутгал ба хэрэглээний материал', amount: 45000, date: today }
         ],
         attendance: [
-          { att_id: 'ATT-01', staff_id: 'STF-01', date: new Date().toISOString().slice(0, 10), check_in: '09:52', status: 'On-time' }
+          { att_id: 'ATT-01', staff_id: 'STF-01', date: today, check_in: '09:52', status: 'On-time' }
         ]
+      };
+    }
+
+    function mergeDb(parsed) {
+      const def = getInitialDb();
+      if (!parsed || typeof parsed !== 'object') return def;
+      return {
+        settings: { ...def.settings, ...(parsed.settings || {}) },
+        users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : def.users,
+        roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : def.roles,
+        userRoles: Array.isArray(parsed.userRoles) && parsed.userRoles.length ? parsed.userRoles : def.userRoles,
+        staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : def.staff,
+        services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : def.services,
+        bookings: Array.isArray(parsed.bookings) ? parsed.bookings : def.bookings,
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
+        attendance: Array.isArray(parsed.attendance) ? parsed.attendance : def.attendance
       };
     }
 
@@ -227,19 +247,7 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return getInitialDb();
-        const parsed = JSON.parse(raw);
-        const def = getInitialDb();
-        return {
-          settings: { ...def.settings, ...(parsed.settings || {}) },
-          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : def.users,
-          roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : def.roles,
-          userRoles: Array.isArray(parsed.userRoles) && parsed.userRoles.length ? parsed.userRoles : def.userRoles,
-          staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : def.staff,
-          services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : def.services,
-          bookings: Array.isArray(parsed.bookings) ? parsed.bookings : def.bookings,
-          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
-          attendance: Array.isArray(parsed.attendance) ? parsed.attendance : def.attendance
-        };
+        return mergeDb(JSON.parse(raw));
       } catch (e) {
         return getInitialDb();
       }
@@ -338,6 +346,7 @@
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('appHeader').classList.remove('hidden');
+      document.getElementById('brandTitle').textContent = db.settings.salon_name || 'SalonPro MN';
       document.getElementById('headerBadge').textContent = `${currentUser.full_name} • ${currentUser.role}`;
       activeTab = 'dashboard';
       renderTabs();
@@ -367,11 +376,12 @@
         { id: 'dashboard', label: 'Хянах самбар', icon: 'fa-chart-pie' },
         { id: 'bookings', label: 'Цаг захиалга', icon: 'fa-calendar-check' },
         { id: 'staff', label: 'Ажилтан & Ирц', icon: 'fa-users' },
+        { id: 'services', label: 'Үйлчилгээ', icon: 'fa-sparkles' },
         { id: 'finance', label: 'Санхүү', icon: 'fa-coins' }
       ];
       const nav = document.getElementById('navTabs');
       nav.innerHTML = tabs.map(t => `
-        <button onclick="switchTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition ${activeTab === t.id ? 'tab-active' : 'text-slate-600 hover:bg-slate-100'}">
+        <button type="button" onclick="switchTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition ${activeTab === t.id ? 'tab-active' : 'text-slate-600 hover:bg-slate-100'}">
           <i class="fa-solid ${t.icon}"></i>
           <span>${t.label}</span>
         </button>
@@ -386,6 +396,16 @@
 
     function formatMoney(num) {
       return Number(num || 0).toLocaleString('mn-MN') + ' ' + (db.settings.currency || '₮');
+    }
+
+    function getStaffName(staffId) {
+      const s = db.staff.find(x => x.staff_id === staffId);
+      return s ? s.full_name : '—';
+    }
+
+    function getServiceName(serviceId) {
+      const srv = db.services.find(x => x.service_id === serviceId);
+      return srv ? srv.name : 'Үйлчилгээ';
     }
 
     function renderContent() {
@@ -412,31 +432,46 @@
               <div class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-1">${db.bookings.length}</div>
             </div>
           </div>
-          <div class="glass-card rounded-2xl p-5 space-y-2">
-            <div class="text-xs font-bold uppercase text-amber-600">Салоны мэдэгдэл</div>
+
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-amber-600">Салоны мэдэгдэл</span>
+              ${currentUser.role === 'Admin' ? `<button type="button" onclick="editAnnouncement()" class="text-xs font-semibold text-slate-700 hover:underline">Засах</button>` : ''}
+            </div>
             <p class="text-sm text-slate-700">${db.settings.announcement}</p>
-            <p class="text-xs text-slate-400">Холбогдсон Sheet API: ${getScriptUrl()}</p>
+            <p class="text-xs text-slate-400 break-all">Холбогдсон Sheet API: ${getScriptUrl()}</p>
           </div>
         `;
       } else if (activeTab === 'bookings') {
         el.innerHTML = `
           <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <h2 class="font-bold text-base">Цаг захиалгын жагсаалт</h2>
-              <button onclick="addQuickBooking()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Захиалга нэмэх</button>
+              <button type="button" onclick="addQuickBooking()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Захиалга нэмэх</button>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs sm:text-sm">
                 <thead class="border-b border-slate-200 text-slate-500">
-                  <tr><th class="py-2 pr-3">Үйлчлүүлэгч</th><th class="py-2 pr-3">Утас</th><th class="py-2 pr-3">Цаг</th><th class="py-2">Төлөв</th></tr>
+                  <tr>
+                    <th class="py-2 pr-3">Үйлчлүүлэгч</th>
+                    <th class="py-2 pr-3">Утас</th>
+                    <th class="py-2 pr-3">Үйлчилгээ / Ажилтан</th>
+                    <th class="py-2 pr-3">Цаг</th>
+                    <th class="py-2">Төлөв</th>
+                  </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${db.bookings.map(b => `
+                  ${db.bookings.map((b, idx) => `
                     <tr>
                       <td class="py-2.5 pr-3 font-semibold">${b.customer_name}</td>
                       <td class="py-2.5 pr-3">${b.phone}</td>
+                      <td class="py-2.5 pr-3">${getServiceName(b.service_id)} • <span class="text-slate-500">${getStaffName(b.staff_id)}</span></td>
                       <td class="py-2.5 pr-3">${b.date} ${b.time}</td>
-                      <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700 font-semibold">${b.status}</span></td>
+                      <td class="py-2.5">
+                        <button type="button" onclick="toggleBookingStatus(${idx})" class="px-2 py-0.5 rounded-full text-xs font-semibold ${b.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                          ${b.status}
+                        </button>
+                      </td>
                     </tr>
                   `).join('')}
                 </tbody>
@@ -446,14 +481,48 @@
         `;
       } else if (activeTab === 'staff') {
         el.innerHTML = `
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h2 class="font-bold text-base">Ажилтнууд ба Ээлжийн хуваарь</h2>
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Ажилтнууд & Ирц бүртгэл</h2>
+              <button type="button" onclick="checkInAttendance()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Ирц бүртгэх</button>
+            </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${db.staff.map(s => `
-                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1">
                   <div class="font-bold text-sm text-slate-900">${s.full_name}</div>
                   <div class="text-xs text-slate-600">${s.role_title} • ${s.phone}</div>
                   <div class="text-xs text-indigo-600 font-medium">Ээлж: ${s.shift}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-600 mb-2">Ирцийн тэмдэглэл</div>
+              <div class="space-y-1.5 text-xs">
+                ${db.attendance.map(a => `
+                  <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50">
+                    <span class="font-semibold">${getStaffName(a.staff_id)}</span>
+                    <span class="text-slate-500">${a.date} • ${a.check_in} (${a.status})</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeTab === 'services') {
+        el.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Үйлчилгээний цэс</h2>
+              ${currentUser.role === 'Admin' ? `<button type="button" onclick="addServiceItem()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Үйлчилгээ нэмэх</button>` : ''}
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${db.services.map(srv => `
+                <div class="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-sm text-slate-900">${srv.name}</div>
+                    <div class="text-xs text-slate-500">${srv.duration_min} минут</div>
+                  </div>
+                  <div class="font-extrabold text-sm text-slate-900">${formatMoney(srv.price)}</div>
                 </div>
               `).join('')}
             </div>
@@ -461,8 +530,11 @@
         `;
       } else if (activeTab === 'finance') {
         el.innerHTML = `
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h2 class="font-bold text-base">Орлого / Зарлагын гүйлгээ</h2>
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Орлого / Зарлагын гүйлгээ</h2>
+              <button type="button" onclick="addTransactionItem()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Гүйлгээ бүртгэх</button>
+            </div>
             <div class="divide-y divide-slate-100 text-xs sm:text-sm">
               ${db.transactions.map(t => `
                 <div class="py-2.5 flex items-center justify-between gap-2">
@@ -481,9 +553,19 @@
       }
     }
 
+    function editAnnouncement() {
+      const nextMsg = prompt('Салоны мэдэгдэл:', db.settings.announcement);
+      if (nextMsg !== null && nextMsg.trim()) {
+        db.settings.announcement = nextMsg.trim();
+        saveDatabase();
+        renderContent();
+        showToast('Мэдэгдэл шинэчлэгдлээ');
+      }
+    }
+
     function addQuickBooking() {
       const name = prompt('Үйлчлүүлэгчийн нэр:');
-      if (!name) return;
+      if (!name || !name.trim()) return;
       const phone = prompt('Утасны дугаар:', '99000000') || '99000000';
       const time = prompt('Цаг (жишээ нь 15:00):', '15:00') || '15:00';
       db.bookings.unshift({
@@ -492,13 +574,73 @@
         phone: phone.trim(),
         staff_id: 'STF-01',
         service_id: 'SRV-01',
-        date: new Date().toISOString().slice(0, 10),
+        date: todayStr(),
         time: time.trim(),
         status: 'Confirmed'
       });
       saveDatabase();
       renderContent();
       showToast('Захиалга нэмэгдлээ');
+    }
+
+    function toggleBookingStatus(idx) {
+      const item = db.bookings[idx];
+      if (!item) return;
+      item.status = item.status === 'Confirmed' ? 'Pending' : 'Confirmed';
+      saveDatabase();
+      renderContent();
+    }
+
+    function checkInAttendance() {
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const staffId = currentUser.staff_id || 'STF-01';
+      db.attendance.unshift({
+        att_id: 'ATT-' + Date.now().toString().slice(-4),
+        staff_id: staffId,
+        date: todayStr(),
+        check_in: nowTime,
+        status: 'Checked-in'
+      });
+      saveDatabase();
+      renderContent();
+      showToast(`Ирц бүртгэгдлээ (${nowTime})`);
+    }
+
+    function addServiceItem() {
+      const name = prompt('Үйлчилгээний нэр:');
+      if (!name || !name.trim()) return;
+      const price = Number(prompt('Үнэ (₮):', '40000') || 40000);
+      const duration = Number(prompt('Хугацаа (минут):', '45') || 45);
+      db.services.push({
+        service_id: 'SRV-' + Date.now().toString().slice(-3),
+        name: name.trim(),
+        duration_min: duration,
+        price: price
+      });
+      saveDatabase();
+      renderContent();
+      showToast('Үйлчилгээ нэмэгдлээ');
+    }
+
+    function addTransactionItem() {
+      const typeRaw = prompt('Төрөл (Income эсвэл Expense):', 'Income');
+      if (!typeRaw) return;
+      const type = typeRaw.trim().toLowerCase().startsWith('exp') ? 'Expense' : 'Income';
+      const desc = prompt('Тайлбар:', type === 'Income' ? 'Үйлчилгээний орлого' : 'Бараа материалын зардал');
+      if (!desc || !desc.trim()) return;
+      const amount = Number(prompt('Дүн (₮):', '35000') || 0);
+      db.transactions.unshift({
+        tx_id: 'TX-' + Date.now().toString().slice(-4),
+        type: type,
+        category: type === 'Income' ? 'Орлого' : 'Зардал',
+        staff_id: currentUser.staff_id || '',
+        description: desc.trim(),
+        amount: amount,
+        date: todayStr()
+      });
+      saveDatabase();
+      renderContent();
+      showToast('Гүйлгээ бүртгэгдлээ');
     }
 
     function saveSheetConfig() {
@@ -528,18 +670,7 @@
         const data = await res.json();
         if (data && typeof data === 'object') {
           const payload = data.data && typeof data.data === 'object' ? data.data : data;
-          const def = getInitialDb();
-          db = {
-            settings: { ...def.settings, ...(payload.settings || {}) },
-            users: Array.isArray(payload.users) && payload.users.length ? payload.users : def.users,
-            roles: Array.isArray(payload.roles) && payload.roles.length ? payload.roles : def.roles,
-            userRoles: Array.isArray(payload.userRoles) && payload.userRoles.length ? payload.userRoles : def.userRoles,
-            staff: Array.isArray(payload.staff) && payload.staff.length ? payload.staff : def.staff,
-            services: Array.isArray(payload.services) && payload.services.length ? payload.services : def.services,
-            bookings: Array.isArray(payload.bookings) ? payload.bookings : def.bookings,
-            transactions: Array.isArray(payload.transactions) ? payload.transactions : def.transactions,
-            attendance: Array.isArray(payload.attendance) ? payload.attendance : def.attendance
-          };
+          db = mergeDb(payload);
           saveDatabase();
           if (currentUser) renderContent();
           if (!silent) showToast('Google Sheet-тэй синхрончлогдлоо');
