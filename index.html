@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SalonPro MN" />
-  <title>SalonPro MN — Салон Удирдлагын Систем</title>
+  <title>SalonPro MN — Салон Удирдлагын Бүрэн Систем</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
@@ -19,14 +19,14 @@
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.97);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .tab-active {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -168,7 +168,7 @@
   <script>
     const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbwdjXKKSG4w-OQBHZBOBActNDW_CA2hLvSZ4-t4jTyIlavfQk8SzeWOV5OLKFbjQlqNVg/exec';
     const DEFAULT_APP_URL = 'https://tsedendambatsendsuren.github.io/m-salon/';
-    const STORAGE_KEY = 'salonpro_mn_db_full_v1';
+    const STORAGE_KEY = 'salonpro_mn_db_full_v2';
     const URL_KEY = 'salonpro_script_url';
     const AUTO_SYNC_KEY = 'salonpro_auto_sync';
     const QR_URL_KEY = 'salonpro_qr_url';
@@ -213,6 +213,10 @@
           { service_id: 'SRV-03', name: 'Будалт / Тон', duration_min: 120, price: 140000 },
           { service_id: 'SRV-04', name: 'Сахал засалт + Арчилгаа', duration_min: 30, price: 25000 }
         ],
+        products: [
+          { product_id: 'PRD-01', name: 'Шампунь (500мл)', sku: 'SHP-500', stock_qty: 18, unit_price: 42000 },
+          { product_id: 'PRD-02', name: 'Үсний тос / Серум', sku: 'SRM-100', stock_qty: 12, unit_price: 58000 }
+        ],
         bookings: [
           { booking_id: 'BKG-101', customer_name: 'Г.Сарнай', phone: '99112233', staff_id: 'STF-01', service_id: 'SRV-02', date: today, time: '14:00', status: 'Confirmed' },
           { booking_id: 'BKG-102', customer_name: 'Т.Тэмүүлэн', phone: '88001122', staff_id: 'STF-02', service_id: 'SRV-01', date: today, time: '16:30', status: 'Pending' }
@@ -237,6 +241,7 @@
         userRoles: Array.isArray(parsed.userRoles) && parsed.userRoles.length ? parsed.userRoles : def.userRoles,
         staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : def.staff,
         services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : def.services,
+        products: Array.isArray(parsed.products) ? parsed.products : def.products,
         bookings: Array.isArray(parsed.bookings) ? parsed.bookings : def.bookings,
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : def.transactions,
         attendance: Array.isArray(parsed.attendance) ? parsed.attendance : def.attendance
@@ -256,6 +261,7 @@
     let db = loadDatabase();
     let currentUser = null;
     let activeTab = 'dashboard';
+    let bookingFilter = 'All';
     let autoSyncTimer = null;
 
     function saveDatabase() {
@@ -376,8 +382,9 @@
         { id: 'dashboard', label: 'Хянах самбар', icon: 'fa-chart-pie' },
         { id: 'bookings', label: 'Цаг захиалга', icon: 'fa-calendar-check' },
         { id: 'staff', label: 'Ажилтан & Ирц', icon: 'fa-users' },
-        { id: 'services', label: 'Үйлчилгээ', icon: 'fa-sparkles' },
-        { id: 'finance', label: 'Санхүү', icon: 'fa-coins' }
+        { id: 'services', label: 'Үйлчилгээ & Бараа', icon: 'fa-sparkles' },
+        { id: 'finance', label: 'Санхүү', icon: 'fa-coins' },
+        { id: 'settings', label: 'Хэрэглэгч & Тохиргоо', icon: 'fa-gear' }
       ];
       const nav = document.getElementById('navTabs');
       nav.innerHTML = tabs.map(t => `
@@ -443,10 +450,19 @@
           </div>
         `;
       } else if (activeTab === 'bookings') {
+        const filtered = bookingFilter === 'All' ? db.bookings : db.bookings.filter(b => b.status === bookingFilter);
         el.innerHTML = `
           <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-bold text-base">Цаг захиалгын жагсаалт</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 class="font-bold text-base">Цаг захиалгын жагсаалт</h2>
+                <select onchange="bookingFilter=this.value;renderContent()" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white">
+                  <option value="All" ${bookingFilter === 'All' ? 'selected' : ''}>Бүгд</option>
+                  <option value="Confirmed" ${bookingFilter === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                  <option value="Pending" ${bookingFilter === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Completed" ${bookingFilter === 'Completed' ? 'selected' : ''}>Completed</option>
+                </select>
+              </div>
               <button type="button" onclick="addQuickBooking()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Захиалга нэмэх</button>
             </div>
             <div class="overflow-x-auto">
@@ -461,19 +477,22 @@
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                  ${db.bookings.map((b, idx) => `
-                    <tr>
-                      <td class="py-2.5 pr-3 font-semibold">${b.customer_name}</td>
-                      <td class="py-2.5 pr-3">${b.phone}</td>
-                      <td class="py-2.5 pr-3">${getServiceName(b.service_id)} • <span class="text-slate-500">${getStaffName(b.staff_id)}</span></td>
-                      <td class="py-2.5 pr-3">${b.date} ${b.time}</td>
-                      <td class="py-2.5">
-                        <button type="button" onclick="toggleBookingStatus(${idx})" class="px-2 py-0.5 rounded-full text-xs font-semibold ${b.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
-                          ${b.status}
-                        </button>
-                      </td>
-                    </tr>
-                  `).join('')}
+                  ${filtered.map(b => {
+                    const realIdx = db.bookings.findIndex(x => x.booking_id === b.booking_id);
+                    return `
+                      <tr>
+                        <td class="py-2.5 pr-3 font-semibold">${b.customer_name}</td>
+                        <td class="py-2.5 pr-3">${b.phone}</td>
+                        <td class="py-2.5 pr-3">${getServiceName(b.service_id)} • <span class="text-slate-500">${getStaffName(b.staff_id)}</span></td>
+                        <td class="py-2.5 pr-3">${b.date} ${b.time}</td>
+                        <td class="py-2.5">
+                          <button type="button" onclick="cycleBookingStatus(${realIdx})" class="px-2 py-0.5 rounded-full text-xs font-semibold ${b.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-700' : b.status === 'Completed' ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-800'}">
+                            ${b.status}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
@@ -482,9 +501,12 @@
       } else if (activeTab === 'staff') {
         el.innerHTML = `
           <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="font-bold text-base">Ажилтнууд & Ирц бүртгэл</h2>
-              <button type="button" onclick="checkInAttendance()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Ирц бүртгэх</button>
+              <div class="flex gap-2">
+                ${currentUser.role === 'Admin' ? `<button type="button" onclick="addStaffMember()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Ажилтан нэмэх</button>` : ''}
+                <button type="button" onclick="checkInAttendance()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Ирц бүртгэх</button>
+              </div>
             </div>
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${db.staff.map(s => `
@@ -492,6 +514,7 @@
                   <div class="font-bold text-sm text-slate-900">${s.full_name}</div>
                   <div class="text-xs text-slate-600">${s.role_title} • ${s.phone}</div>
                   <div class="text-xs text-indigo-600 font-medium">Ээлж: ${s.shift}</div>
+                  <div class="text-xs text-slate-500">Хувь: ${Math.round((s.commission_rate || 0) * 100)}% • Үндсэн цалин: ${formatMoney(s.base_salary)}</div>
                 </div>
               `).join('')}
             </div>
@@ -510,21 +533,41 @@
         `;
       } else if (activeTab === 'services') {
         el.innerHTML = `
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <h2 class="font-bold text-base">Үйлчилгээний цэс</h2>
-              ${currentUser.role === 'Admin' ? `<button type="button" onclick="addServiceItem()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Үйлчилгээ нэмэх</button>` : ''}
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3">
-              ${db.services.map(srv => `
-                <div class="p-4 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
-                  <div>
-                    <div class="font-bold text-sm text-slate-900">${srv.name}</div>
-                    <div class="text-xs text-slate-500">${srv.duration_min} минут</div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">Үйлчилгээний цэс</h2>
+                ${currentUser.role === 'Admin' ? `<button type="button" onclick="addServiceItem()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Үйлчилгээ</button>` : ''}
+              </div>
+              <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+                ${db.services.map(srv => `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-slate-900">${srv.name}</div>
+                      <div class="text-xs text-slate-500">${srv.duration_min} минут</div>
+                    </div>
+                    <div class="font-extrabold text-slate-900">${formatMoney(srv.price)}</div>
                   </div>
-                  <div class="font-extrabold text-sm text-slate-900">${formatMoney(srv.price)}</div>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-bold text-base">Бараа / Бүтээгдэхүүн</h2>
+                ${currentUser.role === 'Admin' ? `<button type="button" onclick="addProductItem()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Бараа</button>` : ''}
+              </div>
+              <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+                ${db.products.map(prd => `
+                  <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-slate-900">${prd.name}</div>
+                      <div class="text-xs text-slate-500">Код: ${prd.sku} • Үлдэгдэл: ${prd.stock_qty} ш</div>
+                    </div>
+                    <div class="font-extrabold text-slate-900">${formatMoney(prd.unit_price)}</div>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -550,6 +593,36 @@
             </div>
           </div>
         `;
+      } else if (activeTab === 'settings') {
+        el.innerHTML = `
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h2 class="font-bold text-base">Системийн тохиргоо</h2>
+              <div class="text-xs text-slate-600 space-y-1.5">
+                <div><strong>Салоны нэр:</strong> ${db.settings.salon_name}</div>
+                <div><strong>Валют:</strong> ${db.settings.currency}</div>
+                <div class="break-all"><strong>Apps Script URL:</strong> ${getScriptUrl()}</div>
+                <div class="break-all"><strong>QR холбоос:</strong> ${getQrUrl()}</div>
+              </div>
+              ${currentUser.role === 'Admin' ? `<button type="button" onclick="editSalonName()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Салоны нэр өөрчлөх</button>` : ''}
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <h2 class="font-bold text-base">Бүртгэлтэй хэрэглэгчид</h2>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${db.users.map(u => `
+                  <div class="py-2 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-slate-900">${u.full_name} <span class="text-slate-400 font-normal">(@${u.username})</span></div>
+                      <div class="text-slate-500">Утас: ${u.phone}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">${u.user_type}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
       }
     }
 
@@ -560,6 +633,17 @@
         saveDatabase();
         renderContent();
         showToast('Мэдэгдэл шинэчлэгдлээ');
+      }
+    }
+
+    function editSalonName() {
+      const nextName = prompt('Салоны нэр:', db.settings.salon_name);
+      if (nextName !== null && nextName.trim()) {
+        db.settings.salon_name = nextName.trim();
+        document.getElementById('brandTitle').textContent = db.settings.salon_name;
+        saveDatabase();
+        renderContent();
+        showToast('Салоны нэр шинэчлэгдлээ');
       }
     }
 
@@ -583,12 +667,35 @@
       showToast('Захиалга нэмэгдлээ');
     }
 
-    function toggleBookingStatus(idx) {
+    function cycleBookingStatus(idx) {
       const item = db.bookings[idx];
       if (!item) return;
-      item.status = item.status === 'Confirmed' ? 'Pending' : 'Confirmed';
+      const order = ['Pending', 'Confirmed', 'Completed'];
+      const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[nextIdx];
       saveDatabase();
       renderContent();
+    }
+
+    function addStaffMember() {
+      const fullName = prompt('Ажилтны овог нэр:');
+      if (!fullName || !fullName.trim()) return;
+      const phone = prompt('Утасны дугаар:', '99001122') || '99001122';
+      const roleTitle = prompt('Албан тушаал:', 'Үсчин') || 'Үсчин';
+      db.staff.push({
+        staff_id: 'STF-' + Date.now().toString().slice(-3),
+        user_id: '',
+        full_name: fullName.trim(),
+        role_title: roleTitle.trim(),
+        phone: phone.trim(),
+        shift: '10:00 - 20:00',
+        commission_rate: 0.4,
+        base_salary: 400000,
+        status: 'Active'
+      });
+      saveDatabase();
+      renderContent();
+      showToast('Ажилтан нэмэгдлээ');
     }
 
     function checkInAttendance() {
@@ -620,6 +727,24 @@
       saveDatabase();
       renderContent();
       showToast('Үйлчилгээ нэмэгдлээ');
+    }
+
+    function addProductItem() {
+      const name = prompt('Барааны нэр:');
+      if (!name || !name.trim()) return;
+      const sku = prompt('Барааны код:', 'PRD-NEW') || 'PRD-NEW';
+      const qty = Number(prompt('Үлдэгдэл тоо:', '10') || 10);
+      const price = Number(prompt('Үнэ (₮):', '35000') || 35000);
+      db.products.push({
+        product_id: 'PRD-' + Date.now().toString().slice(-3),
+        name: name.trim(),
+        sku: sku.trim(),
+        stock_qty: qty,
+        unit_price: price
+      });
+      saveDatabase();
+      renderContent();
+      showToast('Бараа нэмэгдлээ');
     }
 
     function addTransactionItem() {
